@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Deal – Tournament Dealing, by Hans van Staveren</title>
+<style>
+  :root {
+    --bg: #f6f7f4; --card: #ffffff; --ink: #1d2320; --muted: #5c6661;
+    --line: #dde1dc; --accent: #1f6f4a; --accent-ink: #ffffff; --err: #a33a2a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  form {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px;
+  }
+  fieldset { border: 0; margin: 0 0 22px; padding: 0; }
+  legend, label.top { display: block; font-weight: 600; margin-bottom: 6px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 160px; }
+  input[type=number], input[type=text] {
+    width: 100%; padding: 9px 11px; font: inherit; color: inherit;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
+  .formats label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+  .formats code { font-size: 13px; color: var(--muted); }
+  button {
+    font: inherit; font-weight: 600; padding: 11px 20px; border-radius: 8px; border: 0;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  #status { margin-top: 16px; min-height: 1.5em; white-space: pre-wrap; }
+  #status.error { color: var(--err); }
+  .byline { margin: 0 0 6px; font-size: 17px; }
+  .byline a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .byline a:hover { text-decoration: underline; }
+  .about {
+    margin-top: 32px; padding: 24px; border-radius: 12px;
+    background: #eef3ef; border: 1px solid #d3e0d7;
+  }
+  .about h2 { font-size: 20px; margin: 0 0 4px; }
+  .about .tagline { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .about p { margin: 0 0 12px; }
+  .about p:last-child { margin-bottom: 0; }
+  .about a { color: var(--accent); }
+  .notice {
+    margin: 0 0 24px; padding: 12px 14px; border-radius: 8px; font-size: 14px;
+    background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  }
+  .notice a { color: var(--accent); font-weight: 600; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Big Deal – Tournament Dealing</h1>
+  <p class="byline">by <a href="#about">Hans van Staveren</a> · the international standard since 2000</p>
+  <p class="sub">Generate random bridge deals for tournaments. Everything runs in your browser; nothing is sent to a server.</p>
+
+  <p class="notice">
+    <strong>A note on the name:</strong> Big Deal, the dealing program on this page, is the work of
+    Hans van Staveren and is not a Big Deal Bridge LLC product. The names are a coincidence; we host his
+    program here as a free service to the bridge community.
+  </p>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <div class="row">
+        <div>
+          <label class="top" for="count">Number of boards</label>
+          <input id="count" type="number" min="1" max="100" value="24" required>
+          <div class="hint">1 to 100</div>
+        </div>
+        <div>
+          <label class="top" for="first">First board number</label>
+          <input id="first" type="number" min="1" value="1" required>
+          <div class="hint">Usually 1</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Formats</legend>
+      <div class="formats" id="formats"></div>
+      <div class="hint">Up to 10 formats. Duplimate formats support boards up to 99.</div>
+    </fieldset>
+
+    <fieldset>
+      <div class="row">
+        <div>
+          <label class="top" for="name">File name</label>
+          <input id="name" type="text" value="deals" maxlength="60" autocomplete="off">
+          <div class="hint">Letters, digits, - and _ only</div>
+        </div>
+        <div>
+          <label class="top" for="owner">Event or organiser (optional)</label>
+          <input id="owner" type="text" maxlength="200" autocomplete="off" placeholder="e.g. Springfield BC, 12 Dec 2026">
+          <div class="hint">Mixed into the random seed</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <button id="go" type="submit" disabled>Loading…</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <section class="about" id="about">
+    <h2>About Big Deal</h2>
+    <p class="tagline">Written by Hans van Staveren. The de facto standard for dealing tournament bridge for over 25 years.</p>
+    <p>
+      Big Deal made its international debut at the 2000 Bridge Olympiad in Maastricht and has been
+      used at almost every international championship since. When the boards at a world or European
+      championship were dealt by computer, odds are Big Deal dealt them.
+    </p>
+    <p>
+      It began with a real problem. In the 1990s players were recognising computer-dealt sets they had
+      seen before. Hans, a research programmer at the Vrije Universiteit in Amsterdam, saw why: dealing programs
+      of the day started from far too few possible seeds. His answer was a program in which every one of the
+      53,644,737,765,488,792,839,237,440,000 possible bridge deals is equally likely, using a 96-bit numbering
+      of deals and a cryptographic hash in place of an ordinary random number generator. Koos Vrieze and
+      Jeroen Kuipers of the University of Maastricht put the mathematics on a solid footing, and Philip Homburg
+      contributed the deal encoding.
+    </p>
+    <p>
+      The design has needed almost no change in a quarter of a century. That says a lot about getting
+      it right the first time. Its companion program, SquareDeal, goes a step further: it lets organisers prove
+      publicly that they could not have chosen or swapped the deals.
+    </p>
+    <p>
+      Source code and documentation:
+      <a href="https://github.com/hansvanstaveren/BigDeal">github.com/hansvanstaveren/BigDeal</a>
+    </p>
+  </section>
+
+  <footer>
+    This page runs Hans van Staveren's original Big Deal 2.0 code, unmodified, compiled to WebAssembly.
+    Randomness comes from your browser's cryptographic random number generator.
+  </footer>
+</main>
+
+<script src="bigdeal.js"></script>
+<script>
+"use strict";
+
+// name, description, default-checked, group (formats in the same group write the same file)
+const FORMATS = [
+  // Laid out two per row: Duplimate formats on the left, their "blind" variants on the right.
+  ["pbn",      "Portable Bridge Notation", true],
+  ["lin",      "BBO",                      false],
+  ["dup",      "Duplimate",                true,  "dup"],
+  ["dupblind", "Duplimate, no cards on screen", false, "dup"],
+  ["dlm",      "New Duplimate",            false, "dlm"],
+  ["dlmblind", "New Duplimate, no cards on screen", false, "dlm"],
+  ["dge",      "DGE",                      false],
+  ["bri",      "BRI",                      false],
+  ["csv",      "Comma separated values",   false],
+  ["ber",      "Bernasconi",               false],
+  ["borel",    "Borel Hand Generator",     false],
+  ["kops",     "Kops",                     false],
+  ["cds",      "CDS",                      false],
+];
+
+const $ = id => document.getElementById(id);
+const box = $("formats");
+for (const [name, desc, on, group] of FORMATS) {
+  const label = document.createElement("label");
+  label.innerHTML = `<input type="checkbox" value="${name}"${on ? " checked" : ""}${group ? ` data-group="${group}"` : ""}> <span>${desc} <code>${name}</code></span>`;
+  box.appendChild(label);
+}
+// Formats sharing a file extension cannot both be generated: make them mutually exclusive.
+box.addEventListener("change", e => {
+  const g = e.target.dataset.group;
+  if (g && e.target.checked)
+    for (const cb of box.querySelectorAll(`input[data-group="${g}"]`))
+      if (cb !== e.target) cb.checked = false;
+});
+
+function setStatus(msg, isError) {
+  $("status").textContent = msg;
+  $("status").className = isError ? "error" : "";
+}
+
+// ---- Run Big Deal (a fresh WebAssembly instance per run) -----------------
+async function runBigDeal({ count, first, formats, name, owner }) {
+  const log = [];
+  const mod = await createBigDeal({
+    print: s => log.push(s),
+    printErr: s => log.push(s),
+    // Big Deal only reads the keyboard if it lacks entropy; that must never happen here.
+    stdin: () => { throw new Error("Big Deal asked for keyboard input"); },
+  });
+  const FS = mod.FS;
+  FS.mkdir("/work");
+  FS.chdir("/work");
+  FS.writeFile(".bigdealrc",
+    `[BigDeal]\nformats=pbn\naskformats=no\nowner=${owner.replace(/[\r\n]/g, " ")}\n`);
+
+  const boards = first === 1 ? String(count) : `${first}-${first + count - 1}`;
+  let rc;
+  try {
+    rc = mod.callMain(["-n", boards, "-p", name, "-f", formats.join(",")]);
+  } catch (e) {
+    rc = typeof e?.status === "number" ? e.status : (log.push(String(e)), -1);
+  }
+  const files = FS.readdir("/work")
+    .filter(f => f.startsWith(name + "."))
+    .map(f => ({ name: f, data: FS.readFile("/work/" + f) }));
+  const messages = log.filter(l => l && !/^Big Deal version/.test(l));
+  return { rc, files, messages };
+}
+
+// ---- Minimal ZIP writer (stored, no compression) -------------------------
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const d = new Date();
+  const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const crc = crc32(f.data), size = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0, true);
+    h.setUint16(8, 0, true); h.setUint16(10, dosTime, true); h.setUint16(12, dosDate, true);
+    h.setUint32(14, crc, true); h.setUint32(18, size, true); h.setUint32(22, size, true);
+    h.setUint16(26, nameBytes.length, true); h.setUint16(28, 0, true);
+    parts.push(h, nameBytes, f.data);
+
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true);
+    c.setUint16(8, 0, true); c.setUint16(10, 0, true); c.setUint16(12, dosTime, true);
+    c.setUint16(14, dosDate, true); c.setUint32(16, crc, true); c.setUint32(20, size, true);
+    c.setUint32(24, size, true); c.setUint16(28, nameBytes.length, true);
+    c.setUint32(42, offset, true);
+    central.push(c, nameBytes);
+    offset += 30 + nameBytes.length + size;
+  }
+  const cdSize = central.reduce((n, p) => n + p.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true);
+  e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e], { type: "application/zip" });
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// ---- Form ----------------------------------------------------------------
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const count = Number($("count").value), first = Number($("first").value);
+  const formats = [...box.querySelectorAll("input:checked")].map(cb => cb.value);
+  const name = $("name").value.trim();
+  const owner = $("owner").value.trim() || "Big Deal web";
+
+  if (!Number.isInteger(count) || count < 1 || count > 100)
+    return setStatus("Number of boards must be between 1 and 100.", true);
+  if (!Number.isInteger(first) || first < 1)
+    return setStatus("First board number must be 1 or more.", true);
+  if (formats.length === 0) return setStatus("Choose at least one format.", true);
+  if (formats.length > 10) return setStatus("Choose at most 10 formats.", true);
+  if (!/^[A-Za-z0-9_-]{1,60}$/.test(name))
+    return setStatus("File name may contain only letters, digits, - and _.", true);
+
+  $("go").disabled = true;
+  setStatus("Dealing…");
+  try {
+    const { rc, files, messages } = await runBigDeal({ count, first, formats, name, owner });
+    if (rc !== 0 || files.length === 0)
+      return setStatus("Big Deal failed.\n" + messages.join("\n"), true);
+    if (files.length === 1) {
+      download(new Blob([files[0].data]), files[0].name);
+    } else {
+      download(makeZip(files), name + ".zip");
+    }
+    const last = first + count - 1;
+    let msg = `Dealt boards ${first}–${last}: ${files.map(f => f.name).join(", ")}` +
+              (files.length > 1 ? ` (in ${name}.zip)` : "") + ".";
+    if (messages.length) msg += "\n" + messages.join("\n");
+    setStatus(msg);
+  } catch (err) {
+    setStatus("Something went wrong: " + err.message, true);
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+if (typeof createBigDeal === "function") {
+  $("go").disabled = false;
+  $("go").textContent = "Generate and download";
+} else {
+  setStatus("Could not load bigdeal.js.", true);
+}
+</script>
+</body>
+</html>
