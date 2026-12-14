@@ -68,7 +68,7 @@ noindex: true
     margin-bottom: 10px;
   }
   .deal-form .row { display: flex; gap: 20px; flex-wrap: wrap; }
-  .deal-form .row > div { flex: 1 1 200px; }
+  .deal-form .row > div { flex: 1 1 150px; }
   .deal-form input[type=number], .deal-form input[type=text] {
     width: 100%;
     padding: 11px 14px;
@@ -156,6 +156,11 @@ noindex: true
             <input id="first" type="number" min="1" value="1" required>
             <div class="hint">Usually 1</div>
           </div>
+          <div>
+            <label class="top" for="name">File name</label>
+            <input id="name" type="text" value="deals" maxlength="60" autocomplete="off">
+            <div class="hint">Letters, digits, - and _</div>
+          </div>
         </div>
       </fieldset>
 
@@ -163,21 +168,6 @@ noindex: true
         <legend>Formats</legend>
         <div class="formats" id="formats"></div>
         <div class="hint">Up to 10 formats. Duplimate formats support boards up to 99.</div>
-      </fieldset>
-
-      <fieldset>
-        <div class="row">
-          <div>
-            <label class="top" for="name">File name</label>
-            <input id="name" type="text" value="deals" maxlength="60" autocomplete="off">
-            <div class="hint">Letters, digits, - and _ only</div>
-          </div>
-          <div>
-            <label class="top" for="owner">Event or organiser (optional)</label>
-            <input id="owner" type="text" maxlength="200" autocomplete="off" placeholder="e.g. Springfield BC, 12 Dec 2026">
-            <div class="hint">Mixed into the random seed</div>
-          </div>
-        </div>
       </fieldset>
 
       <label class="remember"><input type="checkbox" id="remember"> Remember my choices on this device</label>

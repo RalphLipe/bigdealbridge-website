@@ -5,7 +5,8 @@
  *
  * Load bigdeal.js (the WebAssembly build) first, then this file, at the end of <body>.
  * The page must contain these element ids:
- *   f (form), count, first, formats (empty container), name, owner, go (submit button), status
+ *   f (form), count, first, formats (empty container), name, go (submit button), status
+ * Optional: remember (checkbox) to let the user save their choices in localStorage.
  */
 "use strict";
 
@@ -44,8 +45,7 @@ box.addEventListener("change", e => {
 
 // ---- Remembered choices ----------------------------------------------------
 // Opt-in: only if the page has a #remember checkbox and the user ticks it.
-// Stored in this browser's localStorage; never sent anywhere. The event/organiser
-// field is deliberately not saved, since it may contain a person's name.
+// Stored in this browser's localStorage; never sent anywhere.
 const PREFS_KEY = "bigdeal.prefs.v1";
 const rememberBox = $("remember");
 
@@ -90,7 +90,7 @@ function setStatus(msg, isError) {
 }
 
 // ---- Run Big Deal (a fresh WebAssembly instance per run) -----------------
-async function runBigDeal({ count, first, formats, name, owner }) {
+async function runBigDeal({ count, first, formats, name }) {
   const log = [];
   const mod = await createBigDeal({
     print: s => log.push(s),
@@ -101,8 +101,10 @@ async function runBigDeal({ count, first, formats, name, owner }) {
   const FS = mod.FS;
   FS.mkdir("/work");
   FS.chdir("/work");
-  FS.writeFile(".bigdealrc",
-    `[BigDeal]\nformats=pbn\naskformats=no\nowner=${owner.replace(/[\r\n]/g, " ")}\n`);
+  // Big Deal needs this file to exist, or it asks its first-run questions.
+  // No owner line: the owner string only mattered when the random part could be weak;
+  // here it is 320 bits from the browser's cryptographic RNG.
+  FS.writeFile(".bigdealrc", "[BigDeal]\nformats=pbn\naskformats=no\n");
 
   const boards = first === 1 ? String(count) : `${first}-${first + count - 1}`;
   let rc;
@@ -181,7 +183,6 @@ $("f").addEventListener("submit", async e => {
   const count = Number($("count").value), first = Number($("first").value);
   const formats = [...box.querySelectorAll("input:checked")].map(cb => cb.value);
   const name = $("name").value.trim();
-  const owner = $("owner").value.trim() || "Big Deal web";
 
   if (!Number.isInteger(count) || count < 1 || count > 100)
     return setStatus("Number of boards must be between 1 and 100.", true);
@@ -196,7 +197,7 @@ $("f").addEventListener("submit", async e => {
   $("go").disabled = true;
   setStatus("Dealing…");
   try {
-    const { rc, files, messages } = await runBigDeal({ count, first, formats, name, owner });
+    const { rc, files, messages } = await runBigDeal({ count, first, formats, name });
     if (rc !== 0 || files.length === 0)
       return setStatus("Big Deal failed.\n" + messages.join("\n"), true);
     if (files.length === 1) {
