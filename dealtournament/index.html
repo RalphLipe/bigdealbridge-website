@@ -108,6 +108,11 @@ noindex: true
   }
   .deal-form button:hover:not(:disabled) { background: var(--green2); transform: translateY(-1px); }
   .deal-form button:disabled { opacity: 0.55; cursor: default; }
+  .deal-form .remember {
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 20px; font-size: 0.875rem; font-weight: 300; color: var(--muted); cursor: pointer;
+  }
+  .deal-form .remember input { accent-color: var(--green2); }
   #status { margin-top: 18px; min-height: 1.5em; white-space: pre-wrap; font-size: 0.9rem; font-weight: 400; color: var(--green); }
   #status.error { color: #a33a2a; }
 
@@ -175,6 +180,7 @@ noindex: true
         </div>
       </fieldset>
 
+      <label class="remember"><input type="checkbox" id="remember"> Remember my choices on this device</label>
       <button id="go" type="submit" disabled>Loading…</button>
       <div id="status" role="status" aria-live="polite"></div>
     </form>

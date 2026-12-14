@@ -1,6 +1,6 @@
 /*
  * Page logic for the Big Deal web front end, shared by
- *   BigDeal/web/index.html                         (plain page)
+ *   BigDeal/web/bigdeal.html                       (stand-alone page)
  *   bigdealbridge-website/dealtournament/index.html (BigDealBridge.com page)
  *
  * Load bigdeal.js (the WebAssembly build) first, then this file, at the end of <body>.
@@ -41,6 +41,48 @@ box.addEventListener("change", e => {
     for (const cb of box.querySelectorAll(`input[data-group="${g}"]`))
       if (cb !== e.target) cb.checked = false;
 });
+
+// ---- Remembered choices ----------------------------------------------------
+// Opt-in: only if the page has a #remember checkbox and the user ticks it.
+// Stored in this browser's localStorage; never sent anywhere. The event/organiser
+// field is deliberately not saved, since it may contain a person's name.
+const PREFS_KEY = "bigdeal.prefs.v1";
+const rememberBox = $("remember");
+
+function savePrefs() {
+  if (!rememberBox || !rememberBox.checked) return;
+  const prefs = {
+    count: $("count").value,
+    first: $("first").value,
+    name: $("name").value,
+    formats: [...box.querySelectorAll("input:checked")].map(cb => cb.value),
+  };
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* storage unavailable */ }
+}
+
+function forgetPrefs() {
+  try { localStorage.removeItem(PREFS_KEY); } catch (e) { /* storage unavailable */ }
+}
+
+function loadPrefs() {
+  if (!rememberBox) return;
+  let prefs = null;
+  try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY)); } catch (e) { /* none or unreadable */ }
+  if (!prefs || typeof prefs !== "object") return;
+  rememberBox.checked = true;
+  for (const id of ["count", "first", "name"])
+    if (typeof prefs[id] === "string") $(id).value = prefs[id];
+  if (Array.isArray(prefs.formats))
+    for (const cb of box.querySelectorAll("input"))
+      cb.checked = prefs.formats.includes(cb.value);
+}
+
+if (rememberBox) {
+  loadPrefs();
+  rememberBox.addEventListener("change", () => rememberBox.checked ? savePrefs() : forgetPrefs());
+  // "change" bubbles up after the format-group handler above, so it sees the final state.
+  $("f").addEventListener("change", e => { if (e.target !== rememberBox) savePrefs(); });
+}
 
 function setStatus(msg, isError) {
   $("status").textContent = msg;
@@ -150,6 +192,7 @@ $("f").addEventListener("submit", async e => {
   if (!/^[A-Za-z0-9_-]{1,60}$/.test(name))
     return setStatus("File name may contain only letters, digits, - and _.", true);
 
+  savePrefs();
   $("go").disabled = true;
   setStatus("Dealing…");
   try {
