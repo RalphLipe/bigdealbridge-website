@@ -14,6 +14,7 @@
   <title>{{ page.title }}</title>
   <meta name="description" content="{{ page.description }}" />
   {% if page.keywords %}<meta name="keywords" content="{{ page.keywords }}" />{% endif %}
+  {% if page.noindex %}<meta name="robots" content="noindex" />{% endif %}
   <meta property="og:title" content="{{ page.title }}" />
   <meta property="og:description" content="{{ page.description }}" />
   <meta property="og:url" content="{{ page.canonical }}" />

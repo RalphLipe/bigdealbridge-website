@@ -1,123 +1,190 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Big Deal – Tournament Dealing, by Hans van Staveren</title>
+---
+layout: default
+title: "Big Deal – Tournament Dealing, by Hans van Staveren"
+description: "Generate random bridge deals for tournaments with Big Deal, Hans van Staveren's dealing program used at international championships since 2000. Runs entirely in your browser."
+canonical: "https://bigdealbridge.com/dealtournament/"
+noindex: true
+---
 <style>
-  :root {
-    --bg: #f6f7f4; --card: #ffffff; --ink: #1d2320; --muted: #5c6661;
-    --line: #dde1dc; --accent: #1f6f4a; --accent-ink: #ffffff; --err: #a33a2a;
+  /* ── PAGE HEADER BYLINE ── */
+  .page-header .byline { color: var(--gold-lt); font-weight: 400; margin-bottom: 12px; max-width: none; }
+  .page-header .byline a { color: var(--gold-lt); font-weight: 500; text-decoration: none; }
+  .page-header .byline a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ── CARDS ── */
+  .content section {
+    background: white;
+    border-radius: var(--radius);
+    padding: 40px 44px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(26,71,49,0.08);
+    box-shadow: 0 4px 24px rgba(26,71,49,0.06);
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  .content section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(26,71,49,0.08);
   }
-  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 60px; }
-  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
-  form {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 24px;
+  .content p {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--text);
+    font-weight: 300;
+    margin-bottom: 14px;
   }
-  fieldset { border: 0; margin: 0 0 22px; padding: 0; }
-  legend, label.top { display: block; font-weight: 600; margin-bottom: 6px; }
-  .row { display: flex; gap: 16px; flex-wrap: wrap; }
-  .row > div { flex: 1 1 160px; }
-  input[type=number], input[type=text] {
-    width: 100%; padding: 9px 11px; font: inherit; color: inherit;
-    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  .content p:last-child { margin-bottom: 0; }
+  .content a {
+    color: var(--green2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
-  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
-  .formats label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
-  .formats code { font-size: 13px; color: var(--muted); }
-  button {
-    font: inherit; font-weight: 600; padding: 11px 20px; border-radius: 8px; border: 0;
-    background: var(--accent); color: var(--accent-ink); cursor: pointer;
+  .content a:hover { color: var(--gold); }
+
+  /* ── NAME NOTE ── */
+  .name-note {
+    background: rgba(26,71,49,0.05);
+    border: 1px solid rgba(26,71,49,0.1);
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
   }
-  button:disabled { opacity: .55; cursor: default; }
-  #status { margin-top: 16px; min-height: 1.5em; white-space: pre-wrap; }
-  #status.error { color: var(--err); }
-  .byline { margin: 0 0 6px; font-size: 17px; }
-  .byline a { color: var(--accent); font-weight: 600; text-decoration: none; }
-  .byline a:hover { text-decoration: underline; }
-  .about {
-    margin-top: 32px; padding: 24px; border-radius: 12px;
-    background: #eef3ef; border: 1px solid #d3e0d7;
+  .content .name-note p { font-size: 0.9rem; color: var(--text); }
+  .name-note strong { font-weight: 500; color: var(--green); }
+
+  /* ── DEALING FORM ── */
+  .deal-form fieldset { border: 0; margin: 0 0 28px; }
+  .deal-form legend, .deal-form label.top {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 10px;
   }
-  .about h2 { font-size: 20px; margin: 0 0 4px; }
-  .about .tagline { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
-  .about p { margin: 0 0 12px; }
-  .about p:last-child { margin-bottom: 0; }
-  .about a { color: var(--accent); }
-  .notice {
-    margin: 0 0 24px; padding: 12px 14px; border-radius: 8px; font-size: 14px;
-    background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  .deal-form .row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .deal-form .row > div { flex: 1 1 200px; }
+  .deal-form input[type=number], .deal-form input[type=text] {
+    width: 100%;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--cream);
+    border: 1px solid rgba(26,71,49,0.18);
+    border-radius: 10px;
   }
-  .notice a { color: var(--accent); font-weight: 600; }
-  footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
-  footer a { color: inherit; }
+  .deal-form input:focus-visible, .deal-form button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .deal-form .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; font-weight: 300; }
+
+  .formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 20px; }
+  .formats label {
+    display: flex; gap: 10px; align-items: baseline;
+    font-size: 0.925rem; font-weight: 300; cursor: pointer;
+  }
+  .formats input { accent-color: var(--green2); }
+  .formats code { font-size: 0.8rem; color: var(--muted); }
+
+  .deal-form button {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    padding: 14px 30px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--cream);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .deal-form button:hover:not(:disabled) { background: var(--green2); transform: translateY(-1px); }
+  .deal-form button:disabled { opacity: 0.55; cursor: default; }
+  #status { margin-top: 18px; min-height: 1.5em; white-space: pre-wrap; font-size: 0.9rem; font-weight: 400; color: var(--green); }
+  #status.error { color: #a33a2a; }
+
+  .tech-note { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 28px; font-weight: 300; }
+
+  @media (max-width: 700px) {
+    .content section { padding: 28px 24px; }
+  }
 </style>
-</head>
-<body>
-<main>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
   <h1>Big Deal – Tournament Dealing</h1>
   <p class="byline">by <a href="#about">Hans van Staveren</a> · the international standard since 2000</p>
-  <p class="sub">Generate random bridge deals for tournaments. Everything runs in your browser; nothing is sent to a server.</p>
+  <p>Generate random bridge deals for tournaments. Everything runs in your browser; nothing is sent to a server.</p>
+</div>
 
-  <p class="notice">
-    <strong>A note on the name:</strong> Big Deal, the dealing program on this page, is the work of
-    Hans van Staveren and is not a Big Deal Bridge LLC product. The names are a coincidence; we host his
-    program here as a free service to the bridge community.
-  </p>
+<!-- CONTENT -->
+<div class="content">
 
-  <form id="f" novalidate>
-    <fieldset>
-      <div class="row">
-        <div>
-          <label class="top" for="count">Number of boards</label>
-          <input id="count" type="number" min="1" max="100" value="24" required>
-          <div class="hint">1 to 100</div>
+  <div class="name-note">
+    <p>
+      <strong>A note on the name:</strong> Big Deal, the dealing program on this page, is the work of
+      Hans van Staveren and is not a Big Deal Bridge LLC product. The names are a coincidence; we host his
+      program here as a free service to the bridge community.
+    </p>
+  </div>
+
+  <section>
+    <h2>Deal a Set of Boards</h2>
+    <form id="f" class="deal-form" novalidate>
+      <fieldset>
+        <div class="row">
+          <div>
+            <label class="top" for="count">Number of boards</label>
+            <input id="count" type="number" min="1" max="100" value="24" required>
+            <div class="hint">1 to 100</div>
+          </div>
+          <div>
+            <label class="top" for="first">First board number</label>
+            <input id="first" type="number" min="1" value="1" required>
+            <div class="hint">Usually 1</div>
+          </div>
         </div>
-        <div>
-          <label class="top" for="first">First board number</label>
-          <input id="first" type="number" min="1" value="1" required>
-          <div class="hint">Usually 1</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Formats</legend>
+        <div class="formats" id="formats"></div>
+        <div class="hint">Up to 10 formats. Duplimate formats support boards up to 99.</div>
+      </fieldset>
+
+      <fieldset>
+        <div class="row">
+          <div>
+            <label class="top" for="name">File name</label>
+            <input id="name" type="text" value="deals" maxlength="60" autocomplete="off">
+            <div class="hint">Letters, digits, - and _ only</div>
+          </div>
+          <div>
+            <label class="top" for="owner">Event or organiser (optional)</label>
+            <input id="owner" type="text" maxlength="200" autocomplete="off" placeholder="e.g. Springfield BC, 12 Dec 2026">
+            <div class="hint">Mixed into the random seed</div>
+          </div>
         </div>
-      </div>
-    </fieldset>
+      </fieldset>
 
-    <fieldset>
-      <legend>Formats</legend>
-      <div class="formats" id="formats"></div>
-      <div class="hint">Up to 10 formats. Duplimate formats support boards up to 99.</div>
-    </fieldset>
+      <button id="go" type="submit" disabled>Loading…</button>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </section>
 
-    <fieldset>
-      <div class="row">
-        <div>
-          <label class="top" for="name">File name</label>
-          <input id="name" type="text" value="deals" maxlength="60" autocomplete="off">
-          <div class="hint">Letters, digits, - and _ only</div>
-        </div>
-        <div>
-          <label class="top" for="owner">Event or organiser (optional)</label>
-          <input id="owner" type="text" maxlength="200" autocomplete="off" placeholder="e.g. Springfield BC, 12 Dec 2026">
-          <div class="hint">Mixed into the random seed</div>
-        </div>
-      </div>
-    </fieldset>
-
-    <button id="go" type="submit" disabled>Loading…</button>
-    <div id="status" role="status" aria-live="polite"></div>
-  </form>
-
-  <section class="about" id="about">
+  <section id="about">
     <h2>About Big Deal</h2>
-    <p class="tagline">Written by Hans van Staveren. The de facto standard for dealing tournament bridge for over 25 years.</p>
+    <p>
+      <strong>Written by Hans van Staveren. The de facto standard for dealing tournament bridge for over 25 years.</strong>
+    </p>
     <p>
       Big Deal made its international debut at the 2000 Bridge Olympiad in Maastricht and has been
       used at almost every international championship since. When the boards at a world or European
@@ -143,13 +210,15 @@
     </p>
   </section>
 
-  <footer>
+  <p class="tech-note">
     This page runs Hans van Staveren's original Big Deal 2.0 code, unmodified, compiled to WebAssembly.
     Randomness comes from your browser's cryptographic random number generator.
-  </footer>
-</main>
+  </p>
 
-<script src="bigdeal.js"></script>
+</div>
+
+{% raw %}
+<script src="/dealtournament/bigdeal.js"></script>
 <script>
 "use strict";
 
@@ -324,5 +393,4 @@ if (typeof createBigDeal === "function") {
   setStatus("Could not load bigdeal.js.", true);
 }
 </script>
-</body>
-</html>
+{% endraw %}
