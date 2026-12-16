@@ -220,6 +220,14 @@
       .content { padding: 48px 20px 80px; }
       footer { flex-direction: column; text-align: center; padding: 40px 32px; }
       .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px; }
+      .nav-links a { white-space: nowrap; }
+    }
+    @media (max-width: 640px) {
+      nav { padding: 12px 16px; gap: 12px; }
+      .nav-company { display: none; }
+      .nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 6px 14px; }
+      .nav-links a { font-size: 0.8rem; }
+      .nav-sep { display: none; }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -235,6 +243,7 @@
     <ul class="nav-links">
       <li class="nav-product"><a href="/">iPhone App</a></li>
       <li class="nav-product"><a href="/handsee/">Handsee</a></li>
+      <li class="nav-product"><a href="/randomdeals/">Random Deals</a></li>
       <li class="nav-sep" aria-hidden="true"></li>
       <li><a href="/faq/">FAQ</a></li>
       <li><a href="/privacy/">Privacy</a></li>
